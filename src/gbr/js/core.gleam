@@ -3,12 +3,8 @@
 ////
 //// Manage globalThis instance
 
-import gleam/dynamic.{type Dynamic}
 import gleam/javascript/promise.{type Promise}
 import gleam/option.{type Option}
-
-pub type Object =
-  Dynamic
 
 pub type Global =
   Object
@@ -16,12 +12,14 @@ pub type Global =
 pub type Window =
   Global
 
+pub type Object
+
 pub type TimerID
 
-/// A long integer value, the request ID, that uniquely identifies the entry in
-/// the callback list. This is a non-zero value, but you may not make any other
-/// assumptions about its value. You can pass this value to window.cancelAnimationFrame()
-/// to cancel the refresh callback request.
+/// Um ​​valor inteiro longo, o ID da requisição, que identifica de forma única a entrada na
+/// lista de callbacks. Trata-se de um valor diferente de zero; no entanto, não se deve
+/// fazer nenhuma outra suposição a respeito desse valor. É possível passar esse valor para
+/// window.cancelAnimationFrame() a fim de cancelar a requisição de callback de atualização.
 pub type RequestID
 
 /// https://developer.mozilla.org/en-US/docs/Web/API/WakeLockSentinel

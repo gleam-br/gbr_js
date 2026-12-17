@@ -9,11 +9,11 @@ import gleam/io
 import gleam/option.{type Option}
 import gleam/result
 
-import gbr/js/jsdocument
+import gbr/js/document
+import gbr/js/global
 import gbr/js/jselement
-import gbr/js/jsglobal as global
-import gbr/js/jsstorage as storage
 import gbr/js/jstoken_list as token_list
+import gbr/js/storage
 
 // Alias
 //
@@ -96,14 +96,14 @@ pub fn from_media(in: DarkMode) -> Result(Bool, String) {
   case is_enabled(in) {
     Ok(True) -> {
       let _ =
-        jsdocument.body()
+        document.body()
         |> jselement.class_list()
         |> token_list.add_one(class)
       Ok(True)
     }
     Ok(False) -> {
       let _ =
-        jsdocument.body()
+        document.body()
         |> jselement.class_list()
         |> token_list.remove_one(class)
 
@@ -119,7 +119,7 @@ pub fn from_media(in: DarkMode) -> Result(Bool, String) {
 ///
 pub fn toggle(in: DarkMode, force: Option(Bool)) -> Result(Bool, String) {
   let BrowserDarkMode(name:, class:, ..) = in
-  let assert Ok(element) = jsdocument.query_selector(in.selector)
+  let assert Ok(element) = document.query_selector(in.selector)
   let enabled =
     element
     |> jselement.class_list()
@@ -131,8 +131,7 @@ pub fn toggle(in: DarkMode, force: Option(Bool)) -> Result(Bool, String) {
   enabled
 }
 
-// PRIVATE
-//
+// --- Interno
 
 const const_key_storage = "browser/darkmode"
 

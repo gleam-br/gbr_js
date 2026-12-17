@@ -4,14 +4,14 @@
 
 import gleam/javascript/promise.{type Promise}
 
-import gbr/js/jscore.{
+import gbr/js/core.{
   type Global, type RequestID, type TimerID, type WakeLockSentinel, type Window,
 }
-import gbr/js/jsdocument.{type JsDocument}
+import gbr/js/document.{type JsDocument}
 import gbr/js/jsevent.{type JsEvent}
 
 pub fn self() -> Global {
-  jscore.global()
+  core.global()
 }
 
 @external(javascript, "./dom/global.ffi.mjs", "encodeURI")
