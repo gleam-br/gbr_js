@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add GEMINI file and using Result$... by @salespaulo
 
 ### Changed
+- Finalize submodule [sdlc-adr-0009-gbr-js-hardening] by @salespaulo
+- Finalize submodule [sdlc-adr-0008-promise-hardening] by @salespaulo
+- Update changelog by @github-actions[bot]
 - Merge branch 'main' of https://github.com/gleam-br/gbr_js by @salespaulo
 - Update changelog by @github-actions[bot]
 - Upgrade gh action/checkout@6 by @salespaulo
