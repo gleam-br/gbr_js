@@ -1,20 +1,22 @@
 import {
   maybe,
   maybeAsync,
+  maybeNonNull,
   maybeInstanceOf,
   checkNull,
   newOk,
-  newError
-} from "./util_ffi.mjs"
+  newError,
+} from "./util_ffi.mjs";
 
 export function cast(raw) {
-  return maybeInstanceOf(raw, Element, `Error cast element`);
+  return maybeInstanceOf(raw, globalThis.Element, "Error cast element");
 }
 
 export function getAttribute(element, name) {
-  return checkNull(maybe(
+  return maybeNonNull(
     () => element.getAttribute(name),
-    `Error get attr=${name}`));
+    `Error get attr=${name}`,
+  );
 }
 
 export function setAttribute(element, name, value) {
@@ -22,7 +24,8 @@ export function setAttribute(element, name, value) {
 }
 
 export function addEventListener(element, type, listener) {
-  return element.addEventListener(type, listener);
+  element.addEventListener(type, listener);
+  return () => element.removeEventListener(type, listener);
 }
 
 export function setInnerHTML(element, content) {
@@ -38,39 +41,45 @@ export function setInnerText(element, content) {
 }
 
 export function insertAdjacentElement(target, position, element) {
-  return maybe(
+  return maybeNonNull(
     () => target.insertAdjacentElement(position, element),
-    `Error ${target} insert ${position} adj ${element}`);
+    `Error ${target} insert ${position} adj ${element}`,
+  );
 }
 
-export function insertAdjacentHTML(target, position, element) {
+export function insertAdjacentHTML(target, position, html) {
   return maybe(
-    () => target.insertAdjacentHTML(position, element),
-    `Error ${target} insert ${position} html ${element}`);
+    () => target.insertAdjacentHTML(position, html),
+    `Error ${target} insert ${position} html ${html}`,
+  );
 }
 
-export function insertAdjacentText(target, position, element) {
+export function insertAdjacentText(target, position, text) {
   return maybe(
-    () => target.insertAdjacentHTML(position, element),
-    `Error ${target} insert ${position} text ${element}`);
+    () => target.insertAdjacentText(position, text),
+    `Error ${target} insert ${position} text ${text}`,
+  );
 }
 
 export function nextElementSibling(element) {
-  return checkNull(maybe(
+  return maybeNonNull(
     () => element.nextElementSibling,
-    "Error next sibling"));
+    "Error next sibling",
+  );
 }
 
 export function closest(element, selector) {
-  return checkNull(maybe(
+  return maybeNonNull(
     () => element.closest(selector),
-    `Error closest=${selector}`));
+    `Error closest=${selector}`,
+  );
 }
 
 export async function requestFullscreen(element) {
   return await maybeAsync(
     () => element.requestFullscreen(),
-    "Error request fullscreen");
+    "Error request fullscreen",
+  );
 }
 
 export function scrollIntoView(element) {
@@ -93,10 +102,6 @@ export function scrollWidth(element) {
   return element.scrollWidth;
 }
 
-export function setScrollHeight(element, value) {
-  element.scrollHeight = value;
-}
-
 export function setScrollLeft(element, value) {
   element.scrollLeft = value;
 }
@@ -105,12 +110,8 @@ export function setScrollTop(element, value) {
   element.scrollTop = value;
 }
 
-export function setScrollWidth(element, value) {
-  element.scrollWidth = value;
-}
-
 export function value(element) {
-  return checkNull(element.value);
+  return checkNull(element.value, "Error get value");
 }
 
 export function setValue(element, value) {
@@ -118,7 +119,7 @@ export function setValue(element, value) {
 }
 
 export function selectionStart(element) {
-  return checkNull(element.selectionStart);
+  return checkNull(element.selectionStart, "Error get selectionStart");
 }
 
 export function setSelectionRange(element, start, end) {
@@ -142,11 +143,11 @@ export function remove(element) {
 }
 
 export function datasetGet(el, key) {
-  if (key in el.dataset) {
+  if (el?.dataset && key in el.dataset) {
     return newOk(el.dataset[key]);
   }
 
-  return newError(undefined);
+  return newError(`Dataset key not found: ${key}`);
 }
 
 export function getChecked(el) {

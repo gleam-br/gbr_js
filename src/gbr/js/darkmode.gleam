@@ -5,15 +5,14 @@
 ////
 
 import gleam/bool
-import gleam/io
 import gleam/option.{type Option}
 import gleam/result
 
 import gbr/js/document
+import gbr/js/element
 import gbr/js/global
-import gbr/js/jselement
-import gbr/js/jstoken_list as token_list
 import gbr/js/storage
+import gbr/js/token_list
 
 // Alias
 //
@@ -44,7 +43,8 @@ pub fn new() {
 /// Set name to storage state to toggle dark mode in your app
 ///
 /// - in: Dark mode info
-/// - name: Local storage key name to manage state dark mode, e.g. selector="browser/darkmode"
+/// - name: Local storage key name to manage dark mode state,
+///   e.g. name="browser/darkmode"
 ///
 pub fn name(in: DarkMode, name: String) -> DarkMode {
   BrowserDarkMode(..in, name:)
@@ -81,35 +81,31 @@ pub fn is_enabled(in: DarkMode) -> Result(Bool, String) {
 
   case get_item {
     Ok(item) -> item == bool.to_string(True)
-    Error(err) -> {
-      io.println_error(err)
-      global.match_media("(prefers-color-scheme: " <> class <> ")")
-    }
+    Error(_) -> global.match_media("(prefers-color-scheme: " <> class <> ")")
   }
 }
 
 /// Set dark mode from user media class
 ///
 pub fn from_media(in: DarkMode) -> Result(Bool, String) {
-  let BrowserDarkMode(class:, ..) = in
+  let BrowserDarkMode(selector:, class:, ..) = in
 
-  case is_enabled(in) {
-    Ok(True) -> {
-      let _ =
-        document.body()
-        |> jselement.class_list()
-        |> token_list.add_one(class)
-      Ok(True)
-    }
-    Ok(False) -> {
-      let _ =
-        document.body()
-        |> jselement.class_list()
-        |> token_list.remove_one(class)
+  use enabled <- result.try(is_enabled(in))
+  use el <- result.map(document.query_selector(selector))
 
-      Ok(False)
+  case enabled {
+    True -> {
+      el
+      |> element.class_list()
+      |> token_list.add_one(class)
+      True
     }
-    Error(err) -> Error(err)
+    False -> {
+      el
+      |> element.class_list()
+      |> token_list.remove_one(class)
+      False
+    }
   }
 }
 
@@ -118,11 +114,11 @@ pub fn from_media(in: DarkMode) -> Result(Bool, String) {
 /// - force: If included, turns the toggle into a one way-only operation.
 ///
 pub fn toggle(in: DarkMode, force: Option(Bool)) -> Result(Bool, String) {
-  let BrowserDarkMode(name:, class:, ..) = in
-  let assert Ok(element) = document.query_selector(in.selector)
+  let BrowserDarkMode(name:, selector:, class:) = in
+  use el <- result.try(document.query_selector(selector))
   let enabled =
-    element
-    |> jselement.class_list()
+    el
+    |> element.class_list()
     |> token_list.toggle(class, force)
 
   use db <- result.try(storage.local())

@@ -8,14 +8,16 @@ import gleam/dynamic
 import gleam/dynamic/decode.{type Dynamic, DecodeError}
 import gleam/javascript/promise.{type Promise}
 
-import gbr/js/jsevent.{type JsEvent}
-import gbr/js/jstoken_list.{type DomTokenList}
+import gbr/js/event.{type JsEvent}
+import gbr/js/token_list.{type DomTokenList}
 
 pub type JsElement
 
-@external(javascript, "./dom/element.ffi.mjs", "cast")
+@external(javascript, "./internal/element.ffi.mjs", "cast")
 fn do_cast(raw: Dynamic) -> Result(JsElement, String)
 
+/// Casts a `Dynamic` value into a `JsElement`, returning a `DecodeError` if it
+/// is not a DOM `Element`.
 pub fn cast(raw) {
   case do_cast(raw) {
     Ok(element) -> Ok(element)
@@ -23,26 +25,33 @@ pub fn cast(raw) {
   }
 }
 
-@external(javascript, "./dom/element.ffi.mjs", "addEventListener")
+/// Attaches an event `listener` to `a` for events of type `b` and returns a
+/// cleanup function that removes the listener.
+@external(javascript, "./internal/element.ffi.mjs", "addEventListener")
 pub fn add_event_listener(
   a: JsElement,
   b: String,
   c: fn(JsEvent(t)) -> Nil,
 ) -> fn() -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "getAttribute")
+/// Reads the attribute `name` from `element`, returning an error if absent.
+@external(javascript, "./internal/element.ffi.mjs", "getAttribute")
 pub fn get_attribute(element: JsElement, name: String) -> Result(String, String)
 
-@external(javascript, "./dom/element.ffi.mjs", "setAttribute")
+/// Sets the attribute `name` on `element` to `value`.
+@external(javascript, "./internal/element.ffi.mjs", "setAttribute")
 pub fn set_attribute(element: JsElement, name: String, value: String) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "setInnerHTML")
+/// Replaces the HTML markup inside `element` with `value`.
+@external(javascript, "./internal/element.ffi.mjs", "setInnerHTML")
 pub fn set_inner_html(element: JsElement, value: String) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "setInnerText")
+/// Replaces the rendered text content (`innerText`) of `element`.
+@external(javascript, "./internal/element.ffi.mjs", "setInnerText")
 pub fn set_inner_text(element: JsElement, value: String) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "innerText")
+/// Returns the rendered text content (`innerText`) of `element`.
+@external(javascript, "./internal/element.ffi.mjs", "innerText")
 pub fn inner_text(element: JsElement) -> String
 
 pub type Position {
@@ -61,13 +70,14 @@ fn position_to_string(position) {
   }
 }
 
-@external(javascript, "./dom/element.ffi.mjs", "insertAdjacentElement")
+@external(javascript, "./internal/element.ffi.mjs", "insertAdjacentElement")
 fn do_insert_adjacent_element(
   target: JsElement,
   position: String,
   element: JsElement,
 ) -> Result(JsElement, String)
 
+/// Inserts `element` at `position` relative to `target`.
 pub fn insert_adjacent_element(
   target: JsElement,
   position: Position,
@@ -77,114 +87,132 @@ pub fn insert_adjacent_element(
   do_insert_adjacent_element(target, position, element)
 }
 
-@external(javascript, "./dom/element.ffi.mjs", "insertAdjacentHTML")
+@external(javascript, "./internal/element.ffi.mjs", "insertAdjacentHTML")
 fn do_insert_adjacent_html(
   target: JsElement,
   position: String,
   html: String,
-) -> Result(JsElement, String)
+) -> Result(Nil, String)
 
+/// Parses `html` and inserts the resulting nodes at `position` relative to
+/// `target`.
 pub fn insert_adjacent_html(
   target: JsElement,
   position: Position,
   html: String,
-) -> Result(JsElement, String) {
+) -> Result(Nil, String) {
   let position = position_to_string(position)
   do_insert_adjacent_html(target, position, html)
 }
 
-@external(javascript, "./dom/element.ffi.mjs", "insertAdjacentText")
+@external(javascript, "./internal/element.ffi.mjs", "insertAdjacentText")
 fn do_insert_adjacent_text(
   target: JsElement,
   position: String,
   text: String,
-) -> Result(JsElement, String)
+) -> Result(Nil, String)
 
+/// Inserts plain `text` as a text node at `position` relative to `target`.
 pub fn insert_adjacent_text(
   target: JsElement,
   position: Position,
   text: String,
-) -> Result(JsElement, String) {
+) -> Result(Nil, String) {
   let position = position_to_string(position)
   do_insert_adjacent_text(target, position, text)
 }
 
-@external(javascript, "./dom/element.ffi.mjs", "nextElementSibling")
+/// Returns the immediately following sibling element, or an error if none.
+@external(javascript, "./internal/element.ffi.mjs", "nextElementSibling")
 pub fn next_element_sibling(element: JsElement) -> Result(JsElement, String)
 
-@external(javascript, "./dom/element.ffi.mjs", "closest")
+/// Returns the closest ancestor (or `element` itself) matching `selector`.
+@external(javascript, "./internal/element.ffi.mjs", "closest")
 pub fn closest(
   element: JsElement,
   selector: String,
 ) -> Result(JsElement, String)
 
-@external(javascript, "./dom/element.ffi.mjs", "requestFullscreen")
+/// Requests that `element` be displayed in fullscreen mode.
+@external(javascript, "./internal/element.ffi.mjs", "requestFullscreen")
 pub fn request_fullscreen(element: JsElement) -> Promise(Result(Nil, String))
 
-@external(javascript, "./dom/element.ffi.mjs", "scrollIntoView")
+/// Smoothly scrolls `element` into the visible area of the viewport.
+@external(javascript, "./internal/element.ffi.mjs", "scrollIntoView")
 pub fn scroll_into_view(element: JsElement) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "scrollHeight")
+/// Returns the total scrollable height of `element` in pixels.
+@external(javascript, "./internal/element.ffi.mjs", "scrollHeight")
 pub fn scroll_height(element: JsElement) -> Float
 
-@external(javascript, "./dom/element.ffi.mjs", "scrollLeft")
+/// Returns the horizontal scroll offset of `element` in pixels.
+@external(javascript, "./internal/element.ffi.mjs", "scrollLeft")
 pub fn scroll_left(element: JsElement) -> Float
 
-@external(javascript, "./dom/element.ffi.mjs", "scrollTop")
+/// Returns the vertical scroll offset of `element` in pixels.
+@external(javascript, "./internal/element.ffi.mjs", "scrollTop")
 pub fn scroll_top(element: JsElement) -> Float
 
-@external(javascript, "./dom/element.ffi.mjs", "scrollWidth")
+/// Returns the total scrollable width of `element` in pixels.
+@external(javascript, "./internal/element.ffi.mjs", "scrollWidth")
 pub fn scroll_width(element: JsElement) -> Float
 
-@external(javascript, "./dom/element.ffi.mjs", "setScrollHeight")
-pub fn set_scroll_height(element: JsElement, value: Float) -> Nil
-
-@external(javascript, "./dom/element.ffi.mjs", "setScrollLeft")
+/// Sets the horizontal scroll offset of `element` in pixels.
+@external(javascript, "./internal/element.ffi.mjs", "setScrollLeft")
 pub fn set_scroll_left(element: JsElement, value: Float) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "setScrollTop")
+/// Sets the vertical scroll offset of `element` in pixels.
+@external(javascript, "./internal/element.ffi.mjs", "setScrollTop")
 pub fn set_scroll_top(element: JsElement, value: Float) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "setScrollWidth")
-pub fn set_scroll_width(element: JsElement, value: Float) -> Nil
-
-@external(javascript, "./dom/element.ffi.mjs", "appendChild")
+/// Appends `child` as the last child node of `parent`.
+@external(javascript, "./internal/element.ffi.mjs", "appendChild")
 pub fn append_child(parent: JsElement, child: JsElement) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "remove")
+/// Removes element `a` from its parent in the DOM tree.
+@external(javascript, "./internal/element.ffi.mjs", "remove")
 pub fn remove(a: JsElement) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "datasetGet")
+/// Reads a `data-*` attribute value by camelCase `key` from `element.dataset`.
+@external(javascript, "./internal/element.ffi.mjs", "datasetGet")
 pub fn dataset_get(element: JsElement, key: String) -> Result(String, String)
 
-// HTMLDataElement
-@external(javascript, "./dom/element.ffi.mjs", "value")
+/// Returns the `value` property of a form control element, or an error if null.
+@external(javascript, "./internal/element.ffi.mjs", "value")
 pub fn value(element: JsElement) -> Result(String, String)
 
-@external(javascript, "./dom/element.ffi.mjs", "setValue")
+/// Sets the `value` property of a form control element.
+@external(javascript, "./internal/element.ffi.mjs", "setValue")
 pub fn set_value(element: JsElement, value: String) -> Nil
 
-// Inputs
-@external(javascript, "./dom/element.ffi.mjs", "focus")
+/// Moves keyboard focus to `element`.
+@external(javascript, "./internal/element.ffi.mjs", "focus")
 pub fn focus(element: JsElement) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "blur")
+/// Removes keyboard focus from `element`.
+@external(javascript, "./internal/element.ffi.mjs", "blur")
 pub fn blur(element: JsElement) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "selectionStart")
+/// Returns the start index of the selected text in an input or textarea.
+@external(javascript, "./internal/element.ffi.mjs", "selectionStart")
 pub fn selection_start(element: JsElement) -> Result(Int, String)
 
-@external(javascript, "./dom/element.ffi.mjs", "setSelectionRange")
+/// Sets the text selection range from `start` to `end` on an input element.
+@external(javascript, "./internal/element.ffi.mjs", "setSelectionRange")
 pub fn set_selection_range(element: JsElement, start: Int, end: Int) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "setTextContent")
+/// Sets the plain `textContent` of `element`.
+@external(javascript, "./internal/element.ffi.mjs", "setTextContent")
 pub fn set_text_content(element: JsElement, text: String) -> Nil
 
-@external(javascript, "./dom/element.ffi.mjs", "getChecked")
+/// Returns the boolean `checked` state of a checkbox or radio input.
+@external(javascript, "./internal/element.ffi.mjs", "getChecked")
 pub fn get_checked(element: JsElement) -> Bool
 
-@external(javascript, "./dom/element.ffi.mjs", "contains")
+/// Returns `True` if `other` is `element` itself or a descendant of `element`.
+@external(javascript, "./internal/element.ffi.mjs", "contains")
 pub fn contains(element: JsElement, other: JsElement) -> Bool
 
-@external(javascript, "./dom/element.ffi.mjs", "classList")
+/// Returns the live `DomTokenList` (`classList`) of CSS classes on `element`.
+@external(javascript, "./internal/element.ffi.mjs", "classList")
 pub fn class_list(element: JsElement) -> DomTokenList

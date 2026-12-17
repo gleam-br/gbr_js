@@ -1,23 +1,24 @@
 /**
-* @packageDocumentation
-* @module location
-*
-* FFI to window.location
-*/
+ * @packageDocumentation
+ * @module location
+ *
+ * FFI to window.location
+ */
 
-import {
-  maybe,
-} from "./util_ffi.mjs";
-
+import { maybe } from "./util_ffi.mjs";
 
 export function load(url) {
-  maybe(
-    () => { globalThis.location.href = url },
-    `Error set location href ${url}`)
+  return maybe(
+    () => {
+      globalThis.location.href = url;
+    },
+    `Error set location href ${url}`,
+  );
 }
 
 export function reload() {
-  maybe(
+  return maybe(
     () => globalThis.location.reload(),
-    `Error reload location`)
+    "Error reload location",
+  );
 }

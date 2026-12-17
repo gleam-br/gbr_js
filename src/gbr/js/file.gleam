@@ -2,25 +2,30 @@ import gleam/javascript/promise.{type Promise}
 
 pub type File
 
-@external(javascript, "./dom/file.ffi.mjs", "new_")
+/// Creates a Web `File` from raw `bits` and a file `name`.
+@external(javascript, "./internal/file.ffi.mjs", "new_")
 pub fn new(bits: BitArray, name: String) -> File
 
-// A promise that resolves with a string which contains the blob's data as a text string.
-// The data is always presumed to be in UTF-8 format.
-@external(javascript, "./dom/file.ffi.mjs", "text")
+/// Resolves with the file contents decoded as a UTF-8 string.
+@external(javascript, "./internal/file.ffi.mjs", "text")
 pub fn text(file: File) -> Promise(String)
 
-@external(javascript, "./dom/file.ffi.mjs", "bytes")
+/// Resolves with the raw binary contents of `file` as a `BitArray`.
+@external(javascript, "./internal/file.ffi.mjs", "bytes")
 pub fn bytes(file: File) -> Promise(BitArray)
 
-@external(javascript, "./dom/file.ffi.mjs", "name")
+/// Returns the file name without path information.
+@external(javascript, "./internal/file.ffi.mjs", "name")
 pub fn name(file: File) -> String
 
-@external(javascript, "./dom/file.ffi.mjs", "mime")
+/// Returns the MIME type string of `file` (or `""` if unknown).
+@external(javascript, "./internal/file.ffi.mjs", "mime")
 pub fn mime(file: File) -> String
 
-@external(javascript, "./dom/file.ffi.mjs", "size")
+/// Returns the size of `file` in bytes.
+@external(javascript, "./internal/file.ffi.mjs", "size")
 pub fn size(file: File) -> Int
 
-@external(javascript, "./dom/file.ffi.mjs", "createObjectURL")
+/// Creates a `blob:` object URL representing `object` for use in the browser.
+@external(javascript, "./internal/file.ffi.mjs", "createObjectURL")
 pub fn create_object_url(object: File) -> String

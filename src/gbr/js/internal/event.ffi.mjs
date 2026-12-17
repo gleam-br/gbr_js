@@ -1,17 +1,17 @@
 /**
-/* Javascript event
-/*
-/* - https://developer.mozilla.org/en-US/docs/Web/API/Event
-*/
+ * Javascript event
+ *
+ * - https://developer.mozilla.org/en-US/docs/Web/API/Event
+ */
 
 import { maybeInstanceOf } from "./util_ffi.mjs";
 
 function cast(raw, constructor) {
-  return maybeInstanceOf(raw, constructor, "Error casting event")
+  return maybeInstanceOf(raw, constructor, "Error casting event");
 }
 
 export function castEvent(raw) {
-  return cast(raw, Event)
+  return cast(raw, globalThis.Event);
 }
 
 export function target(event) {
@@ -31,7 +31,7 @@ export function stopPropagation(event) {
 }
 
 export function castKeyboardEvent(raw) {
-  return cast(raw, KeyboardEvent)
+  return cast(raw, globalThis.KeyboardEvent);
 }
 
 export function altKey(event) {

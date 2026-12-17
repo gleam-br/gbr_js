@@ -2,10 +2,11 @@
  * Módulo c/ funções javascript globais
  */
 import {
-  maybe,
   maybeAsync,
-  checkNull,
-} from './util_ffi.mjs'
+  maybeNonNull,
+  newOk,
+  newError,
+} from "./util_ffi.mjs";
 
 export function self() {
   return globalThis;
@@ -40,29 +41,31 @@ export function decodeURIComponent(value) {
 }
 
 export function alert(message) {
-  window.alert(message);
+  globalThis.alert(message);
 }
 
 export function prompt(message, defaultValue) {
-  return checkNull(maybe(
-    () => window.prompt(message, defaultValue),
-    `Error prompt=${message}`))
+  const result = maybeNonNull(
+    () => globalThis.prompt(message, defaultValue),
+    `Error prompt=${message}`,
+  );
+  return result.isOk() ? newOk(result[0]) : newError(undefined);
 }
 
 export function addEventListener(type, listener) {
-  return window.addEventListener(type, listener);
+  return globalThis.addEventListener(type, listener);
 }
 
-export function document(window) {
-  return window.document;
+export function document(w) {
+  return w.document;
 }
 
 export async function requestWakeLock() {
   return await maybeAsync(
-    () => window.navigator.wakeLock.request("screen"),
-    "Error requesting wake lock");
+    () => globalThis.navigator.wakeLock.request("screen"),
+    "Error requesting wake lock",
+  );
 }
-
 
 export function focus(w) {
   return w.focus();
@@ -109,13 +112,14 @@ export function scrollY(w) {
 }
 
 export function scrollTo(x, y) {
-  return window.scrollTo(x, y);
+  return globalThis.scrollTo(x, y);
 }
 
 export function open(url, target, features) {
-  return maybe(
-    () => window.open(url, target, features),
-    `Error open url=${url} target=${target}`)
+  return maybeNonNull(
+    () => globalThis.open(url, target, features),
+    `Error open url=${url} target=${target}`,
+  );
 }
 
 export function close(w) {
@@ -127,21 +131,25 @@ export function closed(w) {
 }
 
 export function queueMicrotask(callback) {
-  return window.queueMicrotask(callback);
+  return globalThis.queueMicrotask(callback);
 }
 
 export function requestAnimationFrame(callback) {
-  return window.requestAnimationFrame(callback);
+  return globalThis.requestAnimationFrame(callback);
 }
 
-export function cancelAnimationFrame(callback) {
-  return window.cancelAnimationFrame(callback);
+export function cancelAnimationFrame(requestId) {
+  return globalThis.cancelAnimationFrame(requestId);
 }
 
 export function getCurrentPosition(success, error) {
-  globalThis.navigator.geolocation.getCurrentPosition(success, error)
+  if (!globalThis.navigator?.geolocation) {
+    error("Geolocation is not supported");
+    return;
+  }
+  globalThis.navigator.geolocation.getCurrentPosition(success, error);
 }
 
 export function matchMedia(selector) {
-  return window.matchMedia(selector).matches
+  return globalThis.matchMedia(selector).matches;
 }

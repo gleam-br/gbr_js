@@ -1,44 +1,17 @@
-'use strict';
-
 export const toArray = function (collection) {
   return Array.prototype.slice.call(collection);
 };
 
 export const cloneArray = toArray;
 
-// fn.op = {
-//   '+': function (value1, value2) {
-//     return value1 + value2;
-//   },
-//   '-': function (value1, value2) {
-//     return value1 - value2;
-//   },
-//   '*': function (value1, value2) {
-//     return value1 * value2;
-//   },
-//   '/': function (value1, value2) {
-//     return value1 / value2;
-//   },
-//   '==': function (value1, value2) {
-//     /*eslint-disable eqeqeq */
-//     return value1 == value2;
-//     /*eslint-enable eqeqeq */
-//   },
-//   '===': function (value1, value2) {
-//     return value1 === value2;
-//   }
-// };
-
 export const type = function (value) {
-  // If the value is null or undefined, return the stringified name,
-  // otherwise get the [[Class]] and compare to the relevant part of the value
-  return value == null ?
-    '' + value :
-    Object.prototype.toString.call(value).slice(8, -1).toLowerCase();
+  return value == null
+    ? "" + value
+    : Object.prototype.toString.call(value).slice(8, -1).toLowerCase();
 };
 
-export const is = function (type, value) {
-  return type === fn.type(value);
+export const is = function (expectedType, value) {
+  return expectedType === type(value);
 };
 
 export const apply = function (handler, args) {
@@ -46,10 +19,10 @@ export const apply = function (handler, args) {
 };
 
 export const concat = function () {
-  var args = fn.toArray(arguments);
-  var first = args[0];
+  const args = toArray(arguments);
+  let first = args[0];
 
-  if (!fn.is('array', first) && !fn.is('string', first)) {
+  if (!is("array", first) && !is("string", first)) {
     first = args.length ? [first] : [];
   }
 
@@ -57,17 +30,21 @@ export const concat = function () {
 };
 
 export const partial = function () {
-  var args = fn.toArray(arguments);
-  var handler = args[0];
-  var partialArgs = args.slice(1);
+  const args = toArray(arguments);
+  const handler = args[0];
+  const partialArgs = args.slice(1);
 
   return function () {
-    return fn.apply(handler, fn.concat(partialArgs, fn.toArray(arguments)));
+    return apply(handler, concat(partialArgs, toArray(arguments)));
   };
 };
 
 export const identity = function (arg) {
   return arg;
+};
+
+export const reverse = function (collection) {
+  return cloneArray(collection).reverse();
 };
 
 const currier = function makeCurry(rightward) {
@@ -78,16 +55,16 @@ const currier = function makeCurry(rightward) {
 
     arity = arity || handler.length;
 
-    var curry = function curry() {
-      var args = fn.toArray(arguments);
+    const curried = function () {
+      const args = toArray(arguments);
 
       if (args.length >= arity) {
-        var transform = rightward ? 'reverse' : 'identity';
-        return fn.apply(handler, fn[transform](args));
+        const finalArgs = rightward ? reverse(args) : identity(args);
+        return apply(handler, finalArgs);
       }
 
-      var inner = function () {
-        return fn.apply(curry, args.concat(fn.toArray(arguments)));
+      const inner = function () {
+        return apply(curried, args.concat(toArray(arguments)));
       };
 
       inner.curried = true;
@@ -95,9 +72,9 @@ const currier = function makeCurry(rightward) {
       return inner;
     };
 
-    curry.curried = true;
+    curried.curried = true;
 
-    return curry;
+    return curried;
   };
 };
 
@@ -106,10 +83,10 @@ export const curry = currier(false);
 export const curryRight = currier(true);
 
 export const properties = function (object) {
-  var accumulator = [];
+  const accumulator = [];
 
-  for (var property in object) {
-    if (object.hasOwnProperty(property)) {
+  for (const property in object) {
+    if (Object.prototype.hasOwnProperty.call(object, property)) {
       accumulator.push(property);
     }
   }
@@ -118,139 +95,153 @@ export const properties = function (object) {
 };
 
 export const each = function (handler, collection, params) {
-  for (var index = 0, collectionLength = collection.length; index < collectionLength; index++) {
-    fn.apply(handler, fn.concat([collection[index], index, collection], params));
+  for (let index = 0; index < collection.length; index++) {
+    const base = [collection[index], index, collection];
+    const callArgs = params !== undefined ? concat(base, params) : base;
+    apply(handler, callArgs);
   }
 };
 
 export const reduce = function (handler, accumulator, collection, params) {
-  fn.each(function (value, index) {
-    accumulator = fn.apply(handler, fn.concat([accumulator, value, index], params));
+  each(function (value, index) {
+    const base = [accumulator, value, index];
+    const callArgs = params !== undefined ? concat(base, params) : base;
+    accumulator = apply(handler, callArgs);
   }, collection);
 
   return accumulator;
 };
 
 export const filter = function (expression, collection) {
-  return fn.reduce(function (accumulator, item, index) {
-    expression(item, index) && accumulator.push(item);
-    return accumulator;
-  }, [], collection);
+  return reduce(
+    function (accumulator, item, index) {
+      if (expression(item, index)) {
+        accumulator.push(item);
+      }
+      return accumulator;
+    },
+    [],
+    collection,
+  );
 };
-
-// fn.op['++'] = fn.partial(fn.op['+'], 1);
-// fn.op['--'] = fn.partial(fn.op['+'], -1);
 
 export const map = function (handler, collection, params) {
-  return fn.reduce(function (accumulator, value, index) {
-    accumulator.push(fn.apply(handler, fn.concat([value, index, collection], params)));
-    return accumulator;
-  }, [], collection);
-};
-
-export const reverse = function (collection) {
-  return fn.cloneArray(collection).reverse();
+  return reduce(
+    function (accumulator, value, index) {
+      const base = [value, index, collection];
+      const callArgs = params !== undefined ? concat(base, params) : base;
+      accumulator.push(apply(handler, callArgs));
+      return accumulator;
+    },
+    [],
+    collection,
+  );
 };
 
 export const pipeline = function () {
-  var functions = fn.toArray(arguments);
+  const functions = toArray(arguments);
 
   return function () {
-    return fn.reduce(function (args, func) {
-      return [fn.apply(func, args)];
-    }, fn.toArray(arguments), functions)[0];
+    return reduce(
+      function (args, func) {
+        return [apply(func, args)];
+      },
+      toArray(arguments),
+      functions,
+    )[0];
   };
 };
 
 export const compose = function () {
-  return fn.apply(fn.pipeline, fn.reverse(arguments));
+  return apply(pipeline, reverse(arguments));
 };
 
-export const prop = fn.curry(function (name, object) {
+export const prop = curry(function (name, object) {
   return object[name];
 });
 
 export const merge = function () {
-  return fn.reduce(function (accumulator, value) {
-    fn.each(function (property) {
-      accumulator[property] = value[property];
-    }, fn.properties(value));
+  return reduce(
+    function (accumulator, value) {
+      each(function (property) {
+        accumulator[property] = value[property];
+      }, properties(value));
 
-    return accumulator;
-  }, {}, fn.toArray(arguments));
-};
-
-export const memoize = function memoize(handler, serializer) {
-  var cache = {};
-
-  return function () {
-    var args = fn.toArray(arguments);
-    var key = serializer ? serializer(args) : memoize.serialize(args);
-
-    return key in cache ?
-      cache[key] :
-      cache[key] = fn.apply(handler, args);
-  };
+      return accumulator;
+    },
+    {},
+    toArray(arguments),
+  );
 };
 
 export const memoize_serialize = function (values) {
-  return fn.type(values[0]) + '|' + JSON.stringify(values[0]);
+  return type(values[0]) + "|" + JSON.stringify(values[0]);
+};
+
+export const memoize = function (handler, serializer) {
+  const cache = {};
+
+  return function () {
+    const args = toArray(arguments);
+    const key = serializer ? serializer(args) : memoize_serialize(args);
+
+    return key in cache ? cache[key] : (cache[key] = apply(handler, args));
+  };
 };
 
 export const flip = function (handler) {
   return function () {
-    return fn.apply(handler, fn.reverse(arguments));
+    return apply(handler, reverse(arguments));
   };
 };
 
 export const delay = function (handler, msDelay) {
-  return setTimeout(handler, msDelay);
+  return globalThis.setTimeout(handler, msDelay);
 };
 
-export const delayFor = fn.flip(fn.delay);
+export const delayFor = flip(delay);
 
 export const delayed = function (handler, msDelay) {
   return function () {
-    return fn.delay(fn.partial(handler, fn.toArray(arguments)), msDelay);
+    const callArgs = toArray(arguments);
+    return delay(() => apply(handler, callArgs), msDelay);
   };
 };
 
-export const delayedFor = fn.flip(fn.delayed);
+export const delayedFor = flip(delayed);
 
-export const async = fn.compose(fn.partial(fn.delayedFor, 0));
+export const async = compose(partial(delayedFor, 0));
 
 export const throttle = function (handler, msDelay) {
-  var throttling;
+  let throttling;
 
   return function () {
-    var args = fn.toArray(arguments);
+    const args = toArray(arguments);
 
     if (throttling) {
       return;
     }
 
-    throttling = fn.delay(function () {
+    throttling = delay(function () {
       throttling = false;
-
-      fn.apply(handler, args);
+      apply(handler, args);
     }, msDelay);
   };
 };
 
 export const debounce = function (handler, msDelay) {
-  var debouncing;
+  let debouncing;
 
   return function () {
-    var args = fn.toArray(arguments);
+    const args = toArray(arguments);
 
     if (debouncing) {
-      clearTimeout(debouncing);
+      globalThis.clearTimeout(debouncing);
     }
 
-    debouncing = fn.delay(function () {
+    debouncing = delay(function () {
       debouncing = false;
-
-      fn.apply(handler, args);
+      apply(handler, args);
     }, msDelay);
   };
 };

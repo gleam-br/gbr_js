@@ -1,63 +1,70 @@
-import { checkNull, maybeAsync } from "./util_ffi.mjs";
+import { checkNull, maybeAsync, maybeNonNull } from "./util_ffi.mjs";
 
 export function querySelector(query) {
-  return checkNull(document.querySelector(query), `Error doc query=${query}`)
+  return maybeNonNull(
+    () => globalThis.document.querySelector(query),
+    `Error doc query=${query}`,
+  );
 }
 
 export function querySelectorAll(query) {
-  return Array.from(document.querySelectorAll(query));
+  return Array.from(globalThis.document.querySelectorAll(query));
 }
 
 export function addEventListener(type, listener) {
-  return document.addEventListener(type, listener);
+  return globalThis.document.addEventListener(type, listener);
 }
 
 export function createElement(tagName) {
-  return document.createElement(tagName);
+  return globalThis.document.createElement(tagName);
 }
 
 export function createTextNode(content) {
-  return document.createTextNode(content);
+  return globalThis.document.createTextNode(content);
 }
 
 export function body() {
-  return document.body;
+  return globalThis.document.body;
 }
 
 export function getElementById(id) {
-  return checkNull(document.getElementById(id), `Error doc by id=${id}`);
+  return maybeNonNull(
+    () => globalThis.document.getElementById(id),
+    `Error doc by id=${id}`,
+  );
 }
 
 export function getElementsByTagName(tagName) {
-  return Array.from(document.getElementsByTagName(tagName));
+  return Array.from(globalThis.document.getElementsByTagName(tagName));
 }
 
 export function readyState() {
-  return document.readyState;
+  return globalThis.document.readyState;
 }
 
 export function hidden() {
-  return document.hidden;
+  return globalThis.document.hidden;
 }
 
 export function visibilityState() {
-  return document.visibilityState;
+  return globalThis.document.visibilityState;
 }
 
 export function title() {
-  return document.title;
+  return globalThis.document.title;
 }
 
 export function setTitle(title) {
-  document.title = title;
+  globalThis.document.title = title;
 }
 
-export function fullscreenElement(document) {
-  return checkNull(document.fullscreenElement, "Error doc full screen")
+export function fullscreenElement(doc) {
+  return checkNull(doc.fullscreenElement, "Error doc full screen");
 }
 
-export async function exitFullscreen(document) {
+export async function exitFullscreen(doc) {
   return await maybeAsync(
-    () => document.exitFullscreen(),
-    "Error doc exit full screen")
+    () => doc.exitFullscreen(),
+    "Error doc exit full screen",
+  );
 }

@@ -8,114 +8,144 @@ import gbr/js/core.{
   type Global, type RequestID, type TimerID, type WakeLockSentinel, type Window,
 }
 import gbr/js/document.{type JsDocument}
-import gbr/js/jsevent.{type JsEvent}
+import gbr/js/event.{type JsEvent}
 
+/// Returns the global object (`globalThis` / `window`).
 pub fn self() -> Global {
   core.global()
 }
 
-@external(javascript, "./dom/global.ffi.mjs", "encodeURI")
+/// Encodes a URI by escaping special characters while keeping URI delimiters.
+@external(javascript, "./internal/global.ffi.mjs", "encodeURI")
 pub fn encode_uri(a: String) -> String
 
-@external(javascript, "./dom/global.ffi.mjs", "decodeURI")
+/// Decodes a URI previously encoded with `encode_uri`.
+@external(javascript, "./internal/global.ffi.mjs", "decodeURI")
 pub fn decode_uri(a: String) -> String
 
-@external(javascript, "./dom/global.ffi.mjs", "decodeURIComponent")
+/// Decodes a single URI component previously encoded with `encodeURIComponent`.
+@external(javascript, "./internal/global.ffi.mjs", "decodeURIComponent")
 pub fn decode_uri_component(a: String) -> String
 
-// https://tc39.es/ecma262/multipage/global-object.html#sec-globalthis
-@external(javascript, "./dom/global.ffi.mjs", "setTimeout")
+/// Schedules `callback` to run once after `delay` milliseconds.
+@external(javascript, "./internal/global.ffi.mjs", "setTimeout")
 pub fn set_timeout(delay: Int, callback: fn() -> anything) -> TimerID
 
-@external(javascript, "./dom/global.ffi.mjs", "clearTimeout")
+/// Cancels a timeout previously scheduled with `set_timeout`.
+@external(javascript, "./internal/global.ffi.mjs", "clearTimeout")
 pub fn clear_timeout(timer: TimerID) -> Nil
 
-@external(javascript, "./dom/global.ffi.mjs", "setInterval")
+/// Repeatedly invokes `callback` every `delay` milliseconds.
+@external(javascript, "./internal/global.ffi.mjs", "setInterval")
 pub fn set_interval(delay: Int, callback: fn() -> anything) -> TimerID
 
-@external(javascript, "./dom/global.ffi.mjs", "clearInterval")
+/// Stops a repeating timer previously started with `set_interval`.
+@external(javascript, "./internal/global.ffi.mjs", "clearInterval")
 pub fn clear_interval(id: TimerID) -> Nil
 
-@external(javascript, "./dom/global.ffi.mjs", "alert")
+/// Displays a browser modal alert dialog with message `a`.
+@external(javascript, "./internal/global.ffi.mjs", "alert")
 pub fn alert(a: String) -> Nil
 
-@external(javascript, "./dom/global.ffi.mjs", "prompt")
+/// Displays a browser prompt dialog with message `a`, returning `Error(Nil)`
+/// if the user cancels.
+@external(javascript, "./internal/global.ffi.mjs", "prompt")
 pub fn prompt(a: String) -> Result(String, Nil)
 
-@external(javascript, "./dom/global.ffi.mjs", "addEventListener")
+/// Registers an event `listener` on the global `window` object for `type_`.
+@external(javascript, "./internal/global.ffi.mjs", "addEventListener")
 pub fn add_event_listener(type_: String, listener: fn(JsEvent(t)) -> Nil) -> Nil
 
+/// Registers `listener` to run when the `DOMContentLoaded` event fires.
 pub fn dom_content_loaded(listener: fn(JsEvent(t)) -> Nil) -> Nil {
   add_event_listener("DOMContentLoaded", listener)
 }
 
-@external(javascript, "./dom/global.ffi.mjs", "document")
+/// Returns the `JsDocument` associated with `window`.
+@external(javascript, "./internal/global.ffi.mjs", "document")
 pub fn document(window: Window) -> JsDocument
 
-@external(javascript, "./dom/global.ffi.mjs", "requestWakeLock")
-pub fn request_wake_lock() -> Promise(Result(WakeLockSentinel, Nil))
+/// Requests a screen wake lock to prevent the device from dimming or locking.
+@external(javascript, "./internal/global.ffi.mjs", "requestWakeLock")
+pub fn request_wake_lock() -> Promise(Result(WakeLockSentinel, String))
 
-@external(javascript, "./dom/global.ffi.mjs", "focus")
+/// Brings `window` to the foreground and gives it keyboard focus.
+@external(javascript, "./internal/global.ffi.mjs", "focus")
 pub fn focus(window: Window) -> Nil
 
-@external(javascript, "./dom/global.ffi.mjs", "innerHeight")
+/// Returns the interior viewport height of `window` in pixels.
+@external(javascript, "./internal/global.ffi.mjs", "innerHeight")
 pub fn inner_height(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "innerWidth")
+/// Returns the interior viewport width of `window` in pixels.
+@external(javascript, "./internal/global.ffi.mjs", "innerWidth")
 pub fn inner_width(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "outerHeight")
+/// Returns the total browser window height including chrome in pixels.
+@external(javascript, "./internal/global.ffi.mjs", "outerHeight")
 pub fn outer_height(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "outerWidth")
+/// Returns the total browser window width including chrome in pixels.
+@external(javascript, "./internal/global.ffi.mjs", "outerWidth")
 pub fn outer_width(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "screenX")
+/// Returns the horizontal distance of `window` from the left of the screen.
+@external(javascript, "./internal/global.ffi.mjs", "screenX")
 pub fn screen_x(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "screenY")
+/// Returns the vertical distance of `window` from the top of the screen.
+@external(javascript, "./internal/global.ffi.mjs", "screenY")
 pub fn screen_y(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "screenTop")
+/// Returns the vertical coordinate of `window` relative to the screen top.
+@external(javascript, "./internal/global.ffi.mjs", "screenTop")
 pub fn screen_top(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "screenLeft")
+/// Returns the horizontal coordinate of `window` relative to the screen left.
+@external(javascript, "./internal/global.ffi.mjs", "screenLeft")
 pub fn screen_left(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "scrollX")
+/// Returns the horizontal scroll offset of `window` in pixels.
+@external(javascript, "./internal/global.ffi.mjs", "scrollX")
 pub fn scroll_x(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "scrollY")
+/// Returns the vertical scroll offset of `window` in pixels.
+@external(javascript, "./internal/global.ffi.mjs", "scrollY")
 pub fn scroll_y(window: Window) -> Int
 
-@external(javascript, "./dom/global.ffi.mjs", "scrollTo")
+/// Scrolls the global window to the coordinates `(x, y)`.
+@external(javascript, "./internal/global.ffi.mjs", "scrollTo")
 pub fn scroll_to(x: Int, y: Int) -> Nil
 
-//TODO trocar Json -> Dynamic ??
-//@external(javascript, "../../worker_ffi.mjs", "onMessage")
-//pub fn on_message(worker: Window, handle: fn(Json) -> Nil) -> Nil
-
-@external(javascript, "./dom/global.ffi.mjs", "open")
+/// Opens a new browser window or tab for `url`, returning an error if blocked.
+@external(javascript, "./internal/global.ffi.mjs", "open")
 pub fn open(
   url: String,
   name: String,
   features: String,
 ) -> Result(Window, String)
 
-@external(javascript, "./dom/global.ffi.mjs", "close")
-pub fn close(window: Window) -> Bool
+/// Closes the given `window`.
+@external(javascript, "./internal/global.ffi.mjs", "close")
+pub fn close(window: Window) -> Nil
 
-@external(javascript, "./dom/global.ffi.mjs", "closed")
+/// Returns `True` if `window` has been closed.
+@external(javascript, "./internal/global.ffi.mjs", "closed")
 pub fn closed(window: Window) -> Bool
 
-@external(javascript, "./dom/global.ffi.mjs", "queueMicrotask")
+/// Queues `callback` to execute on the microtask queue before the next paint.
+@external(javascript, "./internal/global.ffi.mjs", "queueMicrotask")
 pub fn queue_microtask(callback: fn() -> Nil) -> Nil
 
-@external(javascript, "./dom/global.ffi.mjs", "requestAnimationFrame")
+/// Schedules `callback` to run before the next browser repaint, returning its
+/// `RequestID`.
+@external(javascript, "./internal/global.ffi.mjs", "requestAnimationFrame")
 pub fn request_animation_frame(callback: fn(Float) -> Nil) -> RequestID
 
-@external(javascript, "./dom/global.ffi.mjs", "cancelAnimationFrame")
+/// Cancels an animation frame callback previously scheduled by `request_id`.
+@external(javascript, "./internal/global.ffi.mjs", "cancelAnimationFrame")
 pub fn cancel_animation_frame(request_id: RequestID) -> Nil
 
-@external(javascript, "./dom/global.ffi.mjs", "matchMedia")
+/// Evaluates a CSS media query `selector` and returns whether it matches.
+@external(javascript, "./internal/global.ffi.mjs", "matchMedia")
 pub fn match_media(selector: String) -> Bool

@@ -1,54 +1,68 @@
 /**
  * Módulo c/ funções para manipulação do Web Storage API `Storage`.
  */
-import { newError, maybe, checkNull, maybeInstanceOf, maybeAsync, } from "./util_ffi.mjs"
+import {
+  maybe,
+  checkNull,
+  maybeAsync,
+} from "./util_ffi.mjs";
 
 export function getStorage() {
   return maybe(() => {
-    const storage = globalThis?.navigator?.storage
-    if (globalThis.StorageManager && storage instanceof StorageManager) {
-      return storage
-    } else {
-      throw new Error("No available storage manager!")
+    const storage = globalThis?.navigator?.storage;
+    if (globalThis.StorageManager && storage instanceof globalThis.StorageManager) {
+      return storage;
     }
-  }, "Error get storage")
+    throw new Error("No available storage manager!");
+  }, "Error get storage");
 }
 
 export async function estimate(storageManager) {
   return await maybeAsync(async () => {
-    const { quota, usage } = await storageManager.estimate()
-    return [quota, usage]
-  }, "Error estimate")
+    const { quota, usage } = await storageManager.estimate();
+    return [quota, usage];
+  }, "Error estimate");
 }
 
 export async function getDirectory(storageManager) {
-  return await maybeAsync(storageManager.getDirectory, "Error directory")
+  return await maybeAsync(
+    () => storageManager.getDirectory(),
+    "Error directory",
+  );
 }
 
 export async function persist(storageManager) {
-  return await maybeAsync(storageManager.persist, "Error persist")
+  return await maybeAsync(
+    () => storageManager.persist(),
+    "Error persist",
+  );
 }
 
 export async function persisted(storageManager) {
-  return await maybeAsync(storageManager.persisted, "Error persisted")
+  return await maybeAsync(
+    () => storageManager.persisted(),
+    "Error persisted",
+  );
 }
 
 export function localStorage() {
-  try {
-    return maybeInstanceOf(globalThis.localStorage, globalThis.Storage,
-      "localStorage");
-  } catch (error) {
-    return newError("Error localStorage: " + String.toString(error));
-  }
+  return maybe(() => {
+    const storage = globalThis.localStorage;
+    if (globalThis.Storage && storage instanceof globalThis.Storage) {
+      return storage;
+    }
+    throw new Error("localStorage not available");
+  }, "Error localStorage");
 }
 
 export function sessionStorage() {
-  try {
-    return maybeInstanceOf(globalThis.sessionStorage, globalThis.Storage,
-      "sessionStorage");
-  } catch (error) {
-    return newError("Error sessionStorage: " + String.toString(error));
-  }
+  return maybe(() => {
+    const storage = globalThis.sessionStorage;
+    if (globalThis.Storage && storage instanceof globalThis.Storage) {
+      return storage;
+    }
+    throw new Error("sessionStorage not available");
+  }, "Error sessionStorage");
 }
 
 export function length(storage) {
@@ -56,24 +70,30 @@ export function length(storage) {
 }
 
 export function key(storage, index) {
-  return checkNull(storage.key(index), index);
+  return checkNull(storage.key(index), `Error key index=${index}`);
 }
 
 export function getItem(storage, keyName) {
-  return checkNull(storage.getItem(keyName), keyName);
+  return checkNull(storage.getItem(keyName), `Error get item key=${keyName}`);
 }
 
 export function setItem(storage, keyName, keyValue) {
-  return maybe(() => storage.setItem(keyName, keyValue),
-    "Error set item ", "key:", keyName, "value:", keyValue);
+  return maybe(
+    () => storage.setItem(keyName, keyValue),
+    `Error set item key=${keyName} value=${keyValue}`,
+  );
 }
 
 export function removeItem(storage, keyName) {
-  return maybe(() => storage.removeItem(keyName),
-    "Error remove item ", "key:", keyName);
+  return maybe(
+    () => storage.removeItem(keyName),
+    `Error remove item key=${keyName}`,
+  );
 }
 
 export function clear(storage) {
-  return maybe(() => storage.clear(),
-    "Error clear", typeof storage);
+  return maybe(
+    () => storage.clear(),
+    `Error clear ${typeof storage}`,
+  );
 }

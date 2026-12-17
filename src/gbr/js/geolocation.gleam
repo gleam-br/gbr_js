@@ -22,6 +22,7 @@ pub type GeolocationPosition {
   )
 }
 
+/// Returns a `Decoder` that decodes a native `GeolocationPosition` JS object.
 pub fn decoder() {
   use timestamp <- decode.field("timestamp", decode.float)
   use n <- decode.field("coords", {
@@ -49,12 +50,16 @@ pub fn decoder() {
   decode.success(n)
 }
 
-@external(javascript, "./dom/global.ffi.mjs", "getCurrentPosition")
+/// Requests the device's current position using raw `success` and `error`
+/// callbacks from `navigator.geolocation.getCurrentPosition`.
+@external(javascript, "./internal/global.ffi.mjs", "getCurrentPosition")
 pub fn get_current_position(
   success: fn(Dynamic) -> Nil,
   error: fn(Dynamic) -> Nil,
 ) -> Nil
 
+/// Requests and decodes the device's current `GeolocationPosition` as a
+/// `Promise(Result(GeolocationPosition, String))`.
 pub fn current_position() {
   use resolve <- promise.new()
   use position <-
