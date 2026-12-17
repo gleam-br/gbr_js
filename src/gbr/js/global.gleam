@@ -147,8 +147,16 @@ pub fn request_animation_frame(callback: fn(Float) -> Nil) -> RequestID
 pub fn cancel_animation_frame(request_id: RequestID) -> Nil
 
 /// Evaluates a CSS media query `selector` and returns whether it matches.
+/// Matches CSS media query selector safely.
 @external(javascript, "./internal/global.ffi.mjs", "matchMedia")
 pub fn match_media(selector: String) -> Bool
+
+/// Subscribes to changes on a CSS media query selector and emits current state.
+@external(javascript, "./internal/global.ffi.mjs", "onMediaQueryChange")
+pub fn on_media_query_change(
+  selector: String,
+  callback: fn(Bool) -> Nil,
+) -> fn() -> Nil
 
 /// Opens the browser print dialog (`window.print`), returning an error if
 /// unavailable or if invocation throws.

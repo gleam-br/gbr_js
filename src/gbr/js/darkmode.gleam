@@ -5,7 +5,7 @@
 ////
 
 import gleam/bool
-import gleam/option.{type Option}
+import gleam/option.{type Option, None, Some}
 import gleam/result
 
 import gbr/js/document
@@ -125,6 +125,43 @@ pub fn toggle(in: DarkMode, force: Option(Bool)) -> Result(Bool, String) {
   use _ <- result.map(storage.set_item(db, name, bool.to_string(enabled)))
 
   enabled
+}
+
+/// Adds `class_name` to the first element matching `selector`.
+pub fn add_class(selector: String, class_name: String) -> Nil {
+  case document.query_selector(selector) {
+    Ok(el) -> el |> element.class_list() |> token_list.add_one(class_name)
+    Error(_) -> Nil
+  }
+}
+
+/// Removes `class_name` from the first element matching `selector`.
+pub fn remove_class(selector: String, class_name: String) -> Nil {
+  case document.query_selector(selector) {
+    Ok(el) -> el |> element.class_list() |> token_list.remove_one(class_name)
+    Error(_) -> Nil
+  }
+}
+
+/// Toggles `class_name` on the first element matching `selector`.
+pub fn toggle_class(
+  selector: String,
+  class_name: String,
+  force: Option(Bool),
+) -> Bool {
+  case document.query_selector(selector) {
+    Ok(el) -> el |> element.class_list() |> token_list.toggle(class_name, force)
+    Error(_) ->
+      case force {
+        Some(value) -> value
+        None -> True
+      }
+  }
+}
+
+/// Subscribes to system dark-mode preference changes and returns a disposer.
+pub fn on_prefers_dark(callback: fn(Bool) -> Nil) -> fn() -> Nil {
+  global.on_media_query_change("(prefers-color-scheme: dark)", callback)
 }
 
 // --- Interno

@@ -152,7 +152,21 @@ export function getCurrentPosition(success, error) {
 }
 
 export function matchMedia(selector) {
-  return globalThis.matchMedia(selector).matches;
+  const mql = globalThis?.window?.matchMedia?.(selector);
+  return Boolean(mql?.matches);
+}
+
+export function onMediaQueryChange(selector, callback) {
+  const media = globalThis?.window?.matchMedia?.(selector);
+  if (!media) {
+    return () => {};
+  }
+  const handler = () => callback(Boolean(media.matches));
+  media.addEventListener("change", handler);
+  handler();
+  return () => {
+    media.removeEventListener?.("change", handler);
+  };
 }
 
 export function print() {

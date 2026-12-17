@@ -42,3 +42,46 @@ pub fn to_list(params: UrlSearchParams) -> List(#(String, String))
 /// Serializes `params` to a query string without a leading `?`.
 @external(javascript, "./internal/url_search_params.ffi.mjs", "toString")
 pub fn to_string(params: UrlSearchParams) -> String
+
+/// Returns the total number of search parameter entries.
+@external(javascript, "./internal/url_search_params.ffi.mjs", "size")
+pub fn size(params: UrlSearchParams) -> Int
+
+/// Returns `True` if `(key, value)` exists in `params`.
+@external(javascript, "./internal/url_search_params.ffi.mjs", "hasValue")
+pub fn has_value(params: UrlSearchParams, key: String, value: String) -> Bool
+
+/// Returns a new `UrlSearchParams` appending `(key, value)`.
+@external(javascript, "./internal/url_search_params.ffi.mjs", "appendParam")
+pub fn append(
+  params: UrlSearchParams,
+  key: String,
+  value: String,
+) -> UrlSearchParams
+
+/// Returns a new `UrlSearchParams` removing only `(key, value)` entries.
+@external(javascript, "./internal/url_search_params.ffi.mjs", "deleteValue")
+pub fn delete_value(
+  params: UrlSearchParams,
+  key: String,
+  value: String,
+) -> UrlSearchParams
+
+/// Returns a new `UrlSearchParams` sorted by parameter key name.
+@external(javascript, "./internal/url_search_params.ffi.mjs", "sortParams")
+pub fn sort(params: UrlSearchParams) -> UrlSearchParams
+
+/// Returns all parameter key names in insertion order.
+@external(javascript, "./internal/url_search_params.ffi.mjs", "keys")
+pub fn keys(params: UrlSearchParams) -> List(String)
+
+/// Returns all parameter values in insertion order.
+@external(javascript, "./internal/url_search_params.ffi.mjs", "values")
+pub fn values(params: UrlSearchParams) -> List(String)
+
+/// Runs `callback(key, value)` for each entry in insertion order.
+@external(javascript, "./internal/url_search_params.ffi.mjs", "forEachParam")
+pub fn for_each(
+  params: UrlSearchParams,
+  callback: fn(String, String) -> Nil,
+) -> Nil
