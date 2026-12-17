@@ -7,10 +7,14 @@ import {
   maybeAsync,
 } from "./util_ffi.mjs";
 
+export function hasOpfs() {
+  return typeof globalThis?.navigator?.storage?.getDirectory === "function";
+}
+
 export function getStorage() {
   return maybe(() => {
     const storage = globalThis?.navigator?.storage;
-    if (globalThis.StorageManager && storage instanceof globalThis.StorageManager) {
+    if (storage && typeof storage === "object") {
       return storage;
     }
     throw new Error("No available storage manager!");
@@ -20,7 +24,7 @@ export function getStorage() {
 export async function estimate(storageManager) {
   return await maybeAsync(async () => {
     const { quota, usage } = await storageManager.estimate();
-    return [quota, usage];
+    return [Math.round(quota || 0), Math.round(usage || 0)];
   }, "Error estimate");
 }
 

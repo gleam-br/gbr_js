@@ -29,3 +29,16 @@ pub fn size(file: File) -> Int
 /// Creates a `blob:` object URL representing `object` for use in the browser.
 @external(javascript, "./internal/file.ffi.mjs", "createObjectURL")
 pub fn create_object_url(object: File) -> String
+
+/// Revokes an object URL previously created by `create_object_url`.
+@external(javascript, "./internal/file.ffi.mjs", "revokeObjectURL")
+pub fn revoke_object_url(url: String) -> Nil
+
+/// Triggers a browser file download for binary `bytes` with explicit
+/// `filename` and `mime_type`, returning `Error` if DOM/Blob APIs fail.
+@external(javascript, "./internal/file.ffi.mjs", "downloadBytes")
+pub fn download_bytes(
+  filename: String,
+  mime_type: String,
+  bytes: BitArray,
+) -> Result(Nil, String)

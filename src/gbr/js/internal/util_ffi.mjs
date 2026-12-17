@@ -5,6 +5,7 @@ import {
   BitArray as BitArrayInner,
   Result$Ok,
   Result$Error,
+  toList as toListInner,
 } from "../../../gleam.mjs";
 
 import {
@@ -12,19 +13,38 @@ import {
 } from "../../../../gleam_stdlib/gleam.mjs";
 
 import {
-  Some,
-  None,
+  Option$Some,
+  Option$None,
   unwrap as opt_unwrap,
 } from "../../../../gleam_stdlib/gleam/option.mjs";
 
 export const unwrap = opt_unwrap;
 export const BitArray = BitArrayInner;
 export const toBitArray = (array) => toBitArrayInner(array);
+export const toList = (array) => toListInner(array);
 
 export const newOk = Result$Ok;
 export const newError = Result$Error;
-export const newSome = (value) => new Some(value);
-export const newNone = () => new None();
+export const newSome = (value) => Option$Some(value);
+export const newNone = () => Option$None();
+
+export function fromBitArray(bits) {
+  if (bits instanceof BitArrayInner) {
+    if (bits.bitOffset === 0 && bits.bitSize % 8 === 0) {
+      return bits.rawBuffer;
+    }
+    const byteLen = Math.floor(bits.bitSize / 8);
+    const out = new Uint8Array(byteLen);
+    for (let i = 0; i < byteLen; i += 1) {
+      out[i] = bits.byteAt(i);
+    }
+    return out;
+  }
+  if (bits instanceof Uint8Array) {
+    return bits;
+  }
+  throw new TypeError("Expected Gleam BitArray or Uint8Array");
+}
 
 export const getError = (error) => {
   if (error === null || error === undefined) {

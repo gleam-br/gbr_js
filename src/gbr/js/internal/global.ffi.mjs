@@ -2,6 +2,7 @@
  * Módulo c/ funções javascript globais
  */
 import {
+  maybe,
   maybeAsync,
   maybeNonNull,
   newOk,
@@ -152,4 +153,27 @@ export function getCurrentPosition(success, error) {
 
 export function matchMedia(selector) {
   return globalThis.matchMedia(selector).matches;
+}
+
+export function print() {
+  return maybe(() => {
+    const fnPrint = globalThis.window?.print ?? globalThis.print;
+    if (typeof fnPrint !== "function") {
+      throw new Error("window.print is not available");
+    }
+    fnPrint.call(globalThis.window ?? globalThis);
+  }, "Error window print");
+}
+
+export function listen(type, listener) {
+  return maybe(() => {
+    const target = globalThis.window ?? globalThis;
+    if (typeof target?.addEventListener !== "function") {
+      throw new Error("addEventListener is not available");
+    }
+    target.addEventListener(type, listener);
+    return () => {
+      target.removeEventListener?.(type, listener);
+    };
+  }, `Error listen ${type}`);
 }

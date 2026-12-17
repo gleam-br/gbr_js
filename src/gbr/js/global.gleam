@@ -149,3 +149,16 @@ pub fn cancel_animation_frame(request_id: RequestID) -> Nil
 /// Evaluates a CSS media query `selector` and returns whether it matches.
 @external(javascript, "./internal/global.ffi.mjs", "matchMedia")
 pub fn match_media(selector: String) -> Bool
+
+/// Opens the browser print dialog (`window.print`), returning an error if
+/// unavailable or if invocation throws.
+@external(javascript, "./internal/global.ffi.mjs", "print")
+pub fn print() -> Result(Nil, String)
+
+/// Registers an event `listener` on `globalThis` and returns a cleanup
+/// function (`removeEventListener`), or an error if unsupported.
+@external(javascript, "./internal/global.ffi.mjs", "listen")
+pub fn listen(
+  type_: String,
+  listener: fn(JsEvent(t)) -> Nil,
+) -> Result(fn() -> Nil, String)

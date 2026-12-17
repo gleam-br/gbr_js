@@ -44,3 +44,12 @@ pub fn seconds(date: Date) -> Int
 /// Returns the Unix timestamp in milliseconds since 1970-01-01T00:00:00Z.
 @external(javascript, "./internal/date.ffi.mjs", "getTime")
 pub fn get_time(date: Date) -> Int
+
+/// Returns the numeric timestamp in milliseconds since Unix epoch (`Date.now`).
+@external(javascript, "./internal/date.ffi.mjs", "nowMs")
+pub fn now_ms() -> Int
+
+/// Returns high-resolution monotonic milliseconds (`performance.now`),
+/// falling back to `Date.now` when `performance` is unavailable.
+@external(javascript, "./internal/date.ffi.mjs", "perfNowMs")
+pub fn perf_now_ms() -> Float

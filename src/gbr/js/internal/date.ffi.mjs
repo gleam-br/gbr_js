@@ -41,3 +41,13 @@ export function seconds(d) {
 export function getTime(d) {
   return Math.floor(d.getTime());
 }
+
+export function nowMs() {
+  return Date.now();
+}
+
+export function perfNowMs() {
+  return typeof globalThis.performance?.now === "function"
+    ? globalThis.performance.now()
+    : Date.now();
+}
