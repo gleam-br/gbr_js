@@ -8,10 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Timer by @salespaulo
 - Add fn.ffi.mjs pure functions and fix window object verification to node runtime by @salespaulo
 - Add GEMINI file and using Result$... by @salespaulo
 
 ### Changed
+- Merge branch 'main' of github.com:gleam-br/gbr_js by @salespaulo
+- Update changelog by @github-actions[bot]
+- Finalize submodule [sdlc-adr-0012-web-mvp-and-gbr-ui-reuse] by @salespaulo
+- Finalize submodule [sdlc-adr-0011-showroom-ffi-reuse] by @salespaulo
 - Finalize submodule [sdlc-adr-0009-gbr-js-hardening] by @salespaulo
 - Finalize submodule [sdlc-adr-0008-promise-hardening] by @salespaulo
 - Update changelog by @github-actions[bot]
