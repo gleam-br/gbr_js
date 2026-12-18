@@ -4,9 +4,9 @@
 //// The easy way to manage your dark mode web app.
 ////
 
-import gleam/bool
 import gleam/option.{type Option, None, Some}
 import gleam/result
+import gleam/string
 
 import gbr/js/document
 import gbr/js/element
@@ -80,7 +80,7 @@ pub fn is_enabled(in: DarkMode) -> Result(Bool, String) {
   let get_item = storage.get_item(db, name)
 
   case get_item {
-    Ok(item) -> item == bool.to_string(True)
+    Ok(item) -> parse_stored_dark(item)
     Error(_) -> global.match_media("(prefers-color-scheme: " <> class <> ")")
   }
 }
@@ -122,7 +122,11 @@ pub fn toggle(in: DarkMode, force: Option(Bool)) -> Result(Bool, String) {
     |> token_list.toggle(class, force)
 
   use db <- result.try(storage.local())
-  use _ <- result.map(storage.set_item(db, name, bool.to_string(enabled)))
+  let raw = case enabled {
+    True -> "dark"
+    False -> "light"
+  }
+  use _ <- result.map(storage.set_item(db, name, raw))
 
   enabled
 }
@@ -159,6 +163,14 @@ pub fn toggle_class(
   }
 }
 
+/// Applies or removes `class_name` on the root `html` element (Tailwind v4).
+pub fn apply_to_document(enabled: Bool, class_name: String) -> Nil {
+  case enabled {
+    True -> add_class(const_element_selector, class_name)
+    False -> remove_class(const_element_selector, class_name)
+  }
+}
+
 /// Subscribes to system dark-mode preference changes and returns a disposer.
 pub fn on_prefers_dark(callback: fn(Bool) -> Nil) -> fn() -> Nil {
   global.on_media_query_change("(prefers-color-scheme: dark)", callback)
@@ -166,8 +178,15 @@ pub fn on_prefers_dark(callback: fn(Bool) -> Nil) -> fn() -> Nil {
 
 // --- Interno
 
+fn parse_stored_dark(raw: String) -> Bool {
+  case string.lowercase(string.trim(raw)) {
+    "dark" | "true" -> True
+    _ -> False
+  }
+}
+
 const const_key_storage = "browser/darkmode"
 
-const const_element_selector = "body"
+const const_element_selector = "html"
 
 const const_class_darkmode = "dark"

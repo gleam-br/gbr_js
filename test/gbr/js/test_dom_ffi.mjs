@@ -325,8 +325,11 @@ function collectAll(root) {
 }
 
 function createFakeDocument() {
+  const html = new FakeElement("html");
   const body = new FakeElement("body");
+  html.appendChild(body);
   const doc = {
+    documentElement: html,
     body,
     title: "Initial Title",
     readyState: "complete",
@@ -344,16 +347,16 @@ function createFakeDocument() {
       return node;
     },
     querySelector(sel) {
-      return collectAll(body).find((el) => el.matches(sel)) ?? null;
+      return collectAll(html).find((el) => el.matches(sel)) ?? null;
     },
     querySelectorAll(sel) {
-      return collectAll(body).filter((el) => el.matches(sel));
+      return collectAll(html).filter((el) => el.matches(sel));
     },
     getElementById(id) {
-      return collectAll(body).find((el) => el.id === id) ?? null;
+      return collectAll(html).find((el) => el.id === id) ?? null;
     },
     getElementsByTagName(tag) {
-      return collectAll(body).filter(
+      return collectAll(html).filter(
         (el) => el.tagName === tag.toLowerCase(),
       );
     },

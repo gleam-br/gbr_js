@@ -29,6 +29,16 @@ pub fn darkmode_is_enabled_and_from_media_test() {
   let assert Ok(db) = storage.local()
   let assert Ok(Nil) = storage.set_item(db, "app/theme", "True")
   assert darkmode.is_enabled(dm) == Ok(True)
+  let assert Ok(Nil) = storage.set_item(db, "app/theme", "dark")
+  assert darkmode.is_enabled(dm) == Ok(True)
+  let assert Ok(Nil) = storage.set_item(db, "app/theme", "light")
+  assert darkmode.is_enabled(dm) == Ok(False)
+
+  darkmode.apply_to_document(True, "dark")
+  let assert Ok(html_el) = document.query_selector("html")
+  assert h.class_list_contains(element.class_list(html_el), "dark") == True
+  darkmode.apply_to_document(False, "dark")
+  assert h.class_list_contains(element.class_list(html_el), "dark") == False
 
   h.restore_dom()
 }

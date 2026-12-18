@@ -95,12 +95,12 @@ pub fn clear_all(model: Model(timer)) -> Model(timer) {
 }
 
 /// Agenda timer nomeado com substituição idempotente por `timer_id`.
-@external(javascript, "../../internal/javascript_ffi.mjs", "setTimeout")
+@external(javascript, "./internal/timer.ffi.mjs", "setTimeout")
 pub fn set_timeout(timer_id: String, delay: Int, callback: callback) -> Nil
 
 @external(javascript, "./internal/timer.ffi.mjs", "clearTimeout")
 pub fn clear_timeout(timer_id: String) -> Nil
 
 /// Informa se existe timer ativo com `timer_id`.
-@external(javascript, "../../internal/javascript_ffi.mjs", "hasTimer")
+@external(javascript, "./internal/timer.ffi.mjs", "hasTimer")
 pub fn has_timer(timer_id: String) -> Bool
