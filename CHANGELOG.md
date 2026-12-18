@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Merge branch 'main' of github.com:gleam-br/gbr_js by @salespaulo
 - Update changelog by @github-actions[bot]
+- Melhorias no codigo by @salespaulo
+- Merge branch 'main' of github.com:gleam-br/gbr_js by @salespaulo
+- Update changelog by @github-actions[bot]
 - Finalize submodule [sdlc-adr-0012-web-mvp-and-gbr-ui-reuse] by @salespaulo
 - Finalize submodule [sdlc-adr-0011-showroom-ffi-reuse] by @salespaulo
 - Finalize submodule [sdlc-adr-0009-gbr-js-hardening] by @salespaulo
